@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Order Summary</h1>
+    <div id ="summary"></div>
+    <script>
+
+    function getCookie(name) {
+    let nameEq = name + "=";
+    let cookies = document.cookie.split(";");
+
+        for (let i = 0; i < cookies.length; i++) {
+            let c = cookies[i];
+
+            if (c.charAt(0) == " ") {
+                c = c.substring(1);
+            }
+
+            if (c.indexOf(nameEq) == 0) {
+                return c.substring(nameEq.length);
+            }
+        }
+
+        return null;
+  }
+  
+    let name = decodeURIComponent(getCookie("username") || "");
+    let variant = localStorage.getItem("variant");
+    let quantity = localStorage.getItem("quantity");
+    let pickup = localStorage.getItem("pickup");
+    let address = localStorage.getItem("address");
+
+    let totalAmount = 2000 * quantity;
+
+    document.getElementById("summary").innerHTML = 
+    "Name: " + name + "<br>" + 
+    "Product Name: " + variant + "<br>" +
+    "Quantity: " + quantity + "<br>" +
+    "Total Amount: P" + totalAmount + "<br>" +
+    "Pickup Method: " + pickup + "<br>" +
+    "Delivery Address: " + address + "<br>" + "<br>" +
+    "Thank you for ordering! We will update you on the status of your order.";
+
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pre-Order Form</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Science Project Pre-Order</h2>
+  <h6>Project Description: Project HEAR (Haptic Environmental Audio Receiver) is a device for the sensory-impaired individuals. 
+    It aims to increase their situational awareness and emergency preparedness. This wearable device is 
+    programmed to depict alarming noises such as car honk, school bell, and emergency sirens. It then 
+    triggers a vibration pattern based on the depicted sound. Additionally, this device is a cost-effective 
+    alternative to existing hearing aids and implants. </h6>
+
+  <!-- Error Message Area -->
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    
+    <label>Name:</label>
+    <input type="text" id="name">
+
+    <label>Product:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="Variant 1 (For 5-13 year olds)">Variant 1 (For 5-13 year olds)</option>
+      <option value="Variant 2 (For 14 year olds and above)">Variant 2 (For 14 year olds and above)</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+
+<script>
+
+  // COOKIE FUNCTIONS
+
+  function setCookie(name, value, maxAge) {
+
+        let cookieStr = name + "=" + value + ";";
+        if(maxAge>-1) {
+            cookieStr += " max-age=" + maxAge + ";";
+        }
+        cookieStr += " path=/";
+
+        document.cookie = cookieStr;
+        alert(document.cookie);
+  }
+
+  function getCookie(name) {
+    let nameEq = name + "=";
+    let cookies = document.cookie.split(";");
+
+        for (let i = 0; i < cookies.length; i++) {
+            let c = cookies[i];
+
+            if (c.charAt(0) == " ") {
+                c = c.substring(1);
+            }
+
+            if (c.indexOf(nameEq) == 0) {
+                return c.substring(nameEq.length);
+            }
+        }
+
+        return null;
+  }
+
+  function deleteCookie(name) {
+            document.cookie = name + "=; max-age=0; path=/";
+
+  }
+  
+  // MAIN SUBMIT HANDLER
+  function handleOrder() {
+    document.getElementById("errorMsg").innerHTML = "";
+
+    // Get Values
+
+    let name = document.getElementById("name").value;
+    let variant = document.getElementById("variant").value;
+    let quantity = Number(document.getElementById("quantity").value);
+    let pickup = document.getElementById("pickup").value;
+    let address = document.getElementById("address").value;
+    let termsAccepted = document.getElementById("terms").checked;
+
+    // Validate Name
+
+    if (name.trim() === "") {
+      document.getElementById("errorMsg").innerHTML = "Please input your name.";
+      return false;
+    }
+
+    // Validate Variant
+
+    if (variant === "") {
+      document.getElementById("errorMsg").innerHTML = "Please select one of the variants.";
+      return false;
+    }
+
+    // Validate Quantity
+
+    if(quantity === "") {
+      document.getElementById("errorMsg").innerHTML = "Please input a quantity.";
+      return false;
+    } else if (quantity <= 0) {
+      document.getElementById("errorMsg").innerHTML = "Please select a valid quantity.";
+      return false;
+    }
+
+    // Validate Pickup
+
+    if (pickup === "") {
+        document.getElementById("errorMsg").innerHTML = "Please select a pickup method.";
+        return false;
+    }
+
+    // Validate Address (if delivery)
+
+    if (pickup === "Delivery" && address.trim() === "") {
+        document.getElementById("errorMsg").innerHTML = "Please input a delivery address.";
+        return false;
+    }
+
+    // Validate Terms 
+    if (!termsAccepted) {
+        document.getElementById("errorMsg").innerHTML = "Please accept the terms.";
+        return false;
+    }
+
+    // Otherwise: Store data (cookies + localStorage)
+    localStorage.setItem("variant", variant);
+    localStorage.setItem("quantity", quantity);
+    localStorage.setItem("pickup", pickup);
+    localStorage.setItem("address", address);
+    // store username cookie for 7 days (value encoded)
+    setCookie("username", encodeURIComponent(name), 604800);
+
+    // Redirect to summary.html
+    window.location.href = "summary.html";
+
+    return false;
+} 
+
+    // LOAD PREVIOUS ORDER
+    function loadPreviousOrder() {
+
+    // TODO: Retrieve stored data
+    let variant = localStorage.getItem("variant");
+    let quantity = localStorage.getItem("quantity");
+    let pickup = localStorage.getItem("pickup");
+    let address = localStorage.getItem("address");
+
+    let name = getCookie("username");
+
+    // no data found
+    if (!variant && !quantity && !pickup && !address && !name) {
+        document.getElementById("errorMsg").innerHTML = "No previous order data found.";
+        return;
+    }
+
+    if (name) {
+        document.getElementById("name").value = decodeURIComponent(name);
+    }
+
+    // Populate fields
+    document.getElementById("variant").value = variant;
+    document.getElementById("quantity").value = quantity;
+    document.getElementById("pickup").value = pickup;
+    document.getElementById("address").value = address;
+
+  }
+
+
+</script>
+
+</body>
+</html>
